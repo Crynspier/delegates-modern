@@ -23,11 +23,15 @@ A maintained modern implementation of the published [`delegates@1.0.0`](https://
 
 ## Install
 
+Requires Node.js `>= 18`.
+
 ```sh
 npm install delegates-modern
 ```
 
 ## Basic usage
+
+ESM:
 
 ```js
 import delegate from 'delegates-modern'
@@ -47,6 +51,16 @@ delegate(context, 'request')
 
 context.path // '/users'
 context.accepts('json') // 'json:/users'
+```
+
+CommonJS:
+
+```js
+const delegate = require('delegates-modern')
+
+delegate(context, 'request')
+  .method('accepts')
+  .getter('path')
 ```
 
 ## API
@@ -75,22 +89,24 @@ Creates both a getter and setter.
 
 Creates a method-like accessor. With no defined value it reads the target property; with a defined value it writes the target property and returns the host object for chaining. This preserves the established `delegates` behavior where `undefined` is treated as a read.
 
-### `Delegator.auto(proto, targetProto, targetProp)`
+### `delegate.auto(proto, targetProto, targetProp)` / `Delegator.auto(proto, targetProto, targetProp)`
 
-**Modern additive API.** `delegates@1.0.0` does not expose `auto()`. The helper inspects the target object's own property descriptors and delegates methods, getters, setters, and data properties automatically. It additionally discovers symbol keys.
+**Modern additive API.** `delegates@1.0.0` does not expose `auto()`. The helper is available directly as `delegate.auto(...)` or via the named `Delegator` export (`import { Delegator } from 'delegates-modern'`). It inspects the target object's own property descriptors and delegates methods, getters, setters, and data properties automatically. It additionally discovers symbol keys.
 
 ## TypeScript
 
 The package ships its own declarations and generic host/target types:
 
 ```ts
+import delegate from 'delegates-modern'
+
 interface Request {
   path: string
   accepts(type: string): boolean
 }
 
-interface Context {
-  request: Request
+class Context {
+  constructor(public request: Request) {}
 }
 
 delegate<Context, Request>(Context.prototype, 'request')
